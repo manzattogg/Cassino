@@ -11,6 +11,7 @@ public class JogoCacaNiquel extends JogoCassino {
     private final RoloVirtual rolo1;
     private final RoloVirtual rolo2;
     private final RoloVirtual rolo3;
+    private SimbolosCacaNiquel[] ultimosSimbolos = new SimbolosCacaNiquel[3];
 
     public JogoCacaNiquel() {
         super(TipoJogo.CACA_NIQUEL);
@@ -34,12 +35,18 @@ public class JogoCacaNiquel extends JogoCassino {
         return rolo;
     }
 
+    public SimbolosCacaNiquel[] getUltimosSimbolos() {
+        return ultimosSimbolos;
+    }
+
     @Override
     public void executarJogo() throws ApostaInvalidaException {
 
         SimbolosCacaNiquel s1 = rolo1.girar(this.random);
         SimbolosCacaNiquel s2 = rolo2.girar(this.random);
         SimbolosCacaNiquel s3 = rolo3.girar(this.random);
+
+        this.ultimosSimbolos = new SimbolosCacaNiquel[] {s1, s2, s3};
 
         SimbolosCacaNiquel simboloResultado = SimbolosCacaNiquel.NENHUM;
         if (s1 == s2 && s2 == s3) {

@@ -16,6 +16,14 @@ public class JogoDados extends JogoCassino {
         this.dado2 = new Dado();
     }
 
+    public int getValorDado1() {
+        return dado1.getValor();
+    }
+
+    public int getValorDado2() {
+        return dado2.getValor();
+    }
+
     @Override
     public void executarJogo() throws ApostaInvalidaException{
     

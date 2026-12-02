@@ -26,6 +26,10 @@ public abstract class JogoCassino implements Jogavel {
         return aposta;
     }
 
+    public boolean isRodadaEmAndamento() {
+        return rodadaEmAndamento;
+    }
+
     // recebe a aposta inicial e o jogador, inicia a mesa e a rodada, a lógica do jogo é implementada na subclasse pela função executarJogo()
     @Override 
     public void iniciarJogo(Jogador jogador, Aposta<?> aposta) throws FichasInsuficientesException, ApostaInvalidaException {

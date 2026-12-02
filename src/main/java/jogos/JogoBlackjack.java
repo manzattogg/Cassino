@@ -131,4 +131,12 @@ public class JogoBlackjack extends JogoCassino implements JogodeCarta {
     public void pegarCartaDealer() {
         maoDealer.add(baralho.comprarCarta());
     }
+
+    public List<Carta> getMaoJogador() {
+        return maoJogador;
+    }
+
+    public List<Carta> getMaoDealer() {
+        return maoDealer;
+    }
 }
