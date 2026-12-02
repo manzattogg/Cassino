@@ -84,9 +84,15 @@ public class TelaLobby extends JPanel {
             controller.sair();
             janela.trocarPainel(JanelaPrincipal.INICIAL);
         });
-        JPanel rodape = new JPanel(new GridLayout(1, 2, 16, 0));
+        JButton som = Estilo.botaoSecundario("Som: ligado");
+        som.addActionListener(e -> {
+            Som.setLigado(!Som.isLigado());
+            som.setText(Som.isLigado() ? "Som: ligado" : "Som: desligado");
+        });
+        JPanel rodape = new JPanel(new GridLayout(1, 3, 16, 0));
         rodape.setOpaque(false);
         rodape.add(bonus);
+        rodape.add(som);
         rodape.add(sair);
         JPanel envolta = new JPanel();
         envolta.setOpaque(false);

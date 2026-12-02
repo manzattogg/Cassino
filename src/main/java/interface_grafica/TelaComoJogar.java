@@ -27,7 +27,7 @@ public class TelaComoJogar extends JPanel {
             "Dois dados são lançados. Aposte se a soma será menor que 7 (2x), igual a 7 (4x) ou maior que 7 (2x).",
             "",
             "CAÇA-NÍQUEL",
-            "Três rolos giram. Só ganha com três símbolos iguais: cereja 2x, limão 3x, sino 5x, diamante 10x, sete 25x.",
+            "Três rolos giram. Só ganha com três símbolos iguais: cereja 2x, limão 3x, sino 5x, BAR 10x, sete 25x.",
             "",
             "Os prêmios acima já incluem a aposta de volta.");
 

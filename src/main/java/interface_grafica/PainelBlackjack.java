@@ -39,7 +39,7 @@ public class PainelBlackjack extends PainelJogo {
         setLayout(new GridBagLayout());
         for (JPanel p : new JPanel[] {maoDealer, maoJogador}) {
             p.setOpaque(false);
-            p.setPreferredSize(new java.awt.Dimension(560, 116));
+            p.setPreferredSize(new java.awt.Dimension(560, 128));
         }
         pontosDealer.setFont(Estilo.fonte(Font.BOLD, 16));
         pontosJogador.setFont(Estilo.fonte(Font.BOLD, 16));
@@ -125,6 +125,7 @@ public class PainelBlackjack extends PainelJogo {
         }
         mensagem.setText(" ");
         definirBotoes(true);
+        Som.carta();
         desenharMesa();
         atualizarSaldo();
         if (!jogo.isRodadaEmAndamento()) {
@@ -139,6 +140,7 @@ public class PainelBlackjack extends PainelJogo {
             mostrarErro(ex.getMessage());
             return;
         }
+        Som.carta();
         desenharMesa();
         if (!jogo.isRodadaEmAndamento()) {
             terminar();

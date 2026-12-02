@@ -25,7 +25,7 @@ public class CassinoController {
         if (nome.isEmpty() || senha == null || senha.isEmpty()) {
             throw new LoginInvalidoException("Informe o usuário e a senha.");
         }
-        Jogador jogador = arquivos.buscarJogador(nome);
+        Jogador jogador = buscarIgnorandoMaiusculas(nome);
         if (jogador == null || !jogador.getSenha().equals(senha)) {
             throw new LoginInvalidoException("Usuário ou senha incorretos.");
         }
@@ -41,12 +41,29 @@ public class CassinoController {
         if (senha == null || senha.length() < 3) {
             throw new LoginInvalidoException("A senha deve ter pelo menos 3 caracteres.");
         }
+        if (buscarIgnorandoMaiusculas(nome) != null) {
+            throw new LoginInvalidoException("Esse usuário já existe.");
+        }
         Jogador novo = new Jogador(nome, senha, FICHAS_INICIAIS);
         if (!arquivos.cadastrarJogador(novo)) {
             throw new LoginInvalidoException("Esse usuário já existe.");
         }
         jogadorAtual = novo;
         return novo;
+    }
+
+    // "diego" e "Diego" são o mesmo usuário; se houver nome idêntico, ele tem prioridade
+    private Jogador buscarIgnorandoMaiusculas(String nome) {
+        Jogador exato = arquivos.buscarJogador(nome);
+        if (exato != null) {
+            return exato;
+        }
+        for (Jogador j : arquivos.carregarJogadores()) {
+            if (j.getUsuario().equalsIgnoreCase(nome)) {
+                return j;
+            }
+        }
+        return null;
     }
 
     public void sair() {

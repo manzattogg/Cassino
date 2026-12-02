@@ -59,7 +59,15 @@ public abstract class PainelJogo extends JPanel {
         int depois = controller.getJogador().getFichas();
         int premio = depois - (fichasAntes - aposta);
         controller.registrarJogada(jogo, aposta, premio);
-        return depois - fichasAntes;
+        int ganho = depois - fichasAntes;
+        if (ganho > 0) {
+            Som.vitoria();
+        } else if (ganho < 0) {
+            Som.derrota();
+        } else {
+            Som.empate();
+        }
+        return ganho;
     }
 
     protected void mostrarResultado(String detalhe, int ganhoLiquido) {

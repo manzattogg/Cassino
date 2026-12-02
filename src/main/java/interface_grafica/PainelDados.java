@@ -112,6 +112,7 @@ public class PainelDados extends PainelJogo {
         rolar.setEnabled(false);
         mensagem.setText(" ");
         int[] ticks = {0};
+        Som.giro();
         Timer animacao = new Timer(80, null);
         animacao.addActionListener(e -> {
             if (++ticks[0] < 12) {

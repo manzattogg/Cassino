@@ -124,6 +124,7 @@ public class PainelRoleta extends PainelJogo {
         girar.setEnabled(false);
         mensagem.setText(" ");
         int[] ticks = {0};
+        Som.giro();
         Timer animacao = new Timer(70, null);
         animacao.addActionListener(e -> {
             if (++ticks[0] < 16) {

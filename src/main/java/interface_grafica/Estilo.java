@@ -94,6 +94,7 @@ public final class Estilo {
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             setBorder(BorderFactory.createEmptyBorder(10, 22, 10, 22));
             setPreferredSize(new Dimension(Math.max(160, getPreferredSize().width), 42));
+            addActionListener(e -> Som.clique());
         }
 
         private static Color clarear(Color c) {

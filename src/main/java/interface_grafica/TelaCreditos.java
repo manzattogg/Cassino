@@ -26,10 +26,16 @@ public class TelaCreditos extends JPanel {
             add(l, c);
         }
         c.gridy = 4;
-        c.insets = new Insets(30, 0, 8, 0);
+        c.insets = new Insets(30, 0, 4, 0);
         add(Estilo.rotulo("MC322 – Programação Orientada a Objetos · Unicamp"), c);
-
         c.gridy = 5;
+        c.insets = new Insets(2, 0, 2, 0);
+        add(Estilo.rotulo("Cartas e dados: Playing Cards Pack, de Kenney (kenney.nl), CC0"), c);
+        c.gridy = 6;
+        add(Estilo.rotulo("Caça-níquel: Pixel Fantasy Slot Machine, de Caz (cazwolf.itch.io)"), c);
+
+        c.gridy = 7;
+        c.insets = new Insets(24, 0, 8, 0);
         javax.swing.JButton voltar = Estilo.botao("Voltar");
         voltar.addActionListener(e -> janela.trocarPainel(JanelaPrincipal.INICIAL));
         add(voltar, c);
