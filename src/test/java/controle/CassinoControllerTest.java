@@ -64,6 +64,18 @@ public class CassinoControllerTest {
     }
 
     @Test
+    void loginIgnoraMaiusculasEMinusculas() throws Exception {
+        comArquivoLimpo(c -> {
+            c.cadastrarNovoJogador("Diego", "123");
+            c.sair();
+            assertEquals("Diego", c.autenticar("diego", "123").getUsuario());
+            assertEquals("Diego", c.autenticar("DIEGO", "123").getUsuario());
+            assertThrows(LoginInvalidoException.class, () -> c.autenticar("diego", "errada"));
+            assertThrows(LoginInvalidoException.class, () -> c.cadastrarNovoJogador("DiEgO", "999"));
+        });
+    }
+
+    @Test
     void jogadasERegistroSobrevivemAoSairEEntrarDeNovo() throws Exception {
         comArquivoLimpo(c -> {
             Jogador j = c.cadastrarNovoJogador("diego", "123");
