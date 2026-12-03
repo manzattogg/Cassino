@@ -5,7 +5,7 @@ import src.main.java.apostas.ApostaPalpite;
 import src.main.java.excecoes.ApostaInvalidaException;
 import src.main.java.modelos.Dado;
 
-public class JogoDados extends JogoCassino {
+public class JogoDados extends JogoCassino<ApostaPalpite> {
 
     private Dado dado1;
     private Dado dado2;     
@@ -31,7 +31,6 @@ public class JogoDados extends JogoCassino {
         dado2.rolar();
 
         int resultado = dado1.getValor() + dado2.getValor();
-        ApostaPalpite aposta = (ApostaPalpite) this.getAposta();
         int premioTotal = aposta.calcularPremio(resultado);
         encerrarRodada(premioTotal);
     }

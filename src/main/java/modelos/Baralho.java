@@ -6,18 +6,23 @@ import java.util.Collections;
 
 public class Baralho {
  
-    public List<Carta> cartas;
-
-    public Baralho() {
-        this.cartas = new ArrayList<>();
-    }
+    private final List<Carta> cartas = new ArrayList<>();
 
     public void iniciarBaralho() { // inicia o baralho inteiro sem os coringas
+        cartas.clear();
         for (Naipe naipe : Naipe.values()) {
             for (ValorCarta valor : ValorCarta.values()) {
                 this.cartas.add(new Carta(naipe, valor));
             }
         }
+    }
+
+    public int getQuantidade() {
+        return cartas.size();
+    }
+
+    public List<Carta> getCartas() {
+        return Collections.unmodifiableList(cartas);
     }
 
     public void embaralhar() {

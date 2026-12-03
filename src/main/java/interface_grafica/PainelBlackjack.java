@@ -28,9 +28,10 @@ public class PainelBlackjack extends PainelJogo {
     private final JPanel maoJogador = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
     private final JLabel pontosDealer = Estilo.rotulo("Dealer");
     private final JLabel pontosJogador = Estilo.rotulo("Você");
-    private final JButton comecar = Estilo.botao("Apostar e jogar");
-    private final JButton pedir = Estilo.botaoSecundario("Pedir carta");
+    private final JButton comecar = Estilo.botao("Apostar");
+    private final JButton pedir = Estilo.botaoSecundario("Pedir");
     private final JButton parar = Estilo.botaoSecundario("Parar");
+    private final JButton dobrar = Estilo.botaoSecundario("Dobrar");
     private int apostaAtual;
     private int fichasAntes;
 
@@ -41,8 +42,8 @@ public class PainelBlackjack extends PainelJogo {
             p.setOpaque(false);
             p.setPreferredSize(new java.awt.Dimension(560, 128));
         }
-        pontosDealer.setFont(Estilo.fonte(Font.BOLD, 16));
-        pontosJogador.setFont(Estilo.fonte(Font.BOLD, 16));
+        pontosDealer.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
+        pontosJogador.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -57,22 +58,29 @@ public class PainelBlackjack extends PainelJogo {
         add(maoJogador, c);
 
         c.gridy = 4;
-        c.insets = new Insets(10, 0, 4, 0);
+        c.insets = new Insets(16, 0, 8, 0);
         add(mensagem, c);
 
-        JPanel aposta = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        JPanel aposta = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         aposta.setOpaque(false);
-        aposta.add(Estilo.rotulo("Aposta:"));
+        aposta.add(Estilo.rotulo("Aposta"));
         aposta.add(campoAposta);
         aposta.add(comecar);
-        aposta.add(pedir);
-        aposta.add(parar);
         c.gridy = 5;
         add(aposta, c);
+
+        JPanel acoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
+        acoes.setOpaque(false);
+        acoes.add(pedir);
+        acoes.add(parar);
+        acoes.add(dobrar);
+        c.gridy = 6;
+        add(acoes, c);
 
         comecar.addActionListener(e -> comecarRodada());
         pedir.addActionListener(e -> pedirCarta());
         parar.addActionListener(e -> pararRodada());
+        dobrar.addActionListener(e -> dobrarAposta());
         definirBotoes(false);
     }
 
@@ -90,6 +98,12 @@ public class PainelBlackjack extends PainelJogo {
         }
     }
 
+    // fechar a janela com a mão aberta pede a mesma confirmação que voltar ao lobby
+    @Override
+    public boolean podeFecharJanela() {
+        return podeSair();
+    }
+
     // sair no meio da mão faz o jogador perder a aposta
     @Override
     public boolean podeSair() {
@@ -101,7 +115,11 @@ public class PainelBlackjack extends PainelJogo {
         if (r != JOptionPane.YES_OPTION) {
             return false;
         }
-        jogo.encerrarRodada(0);
+        try {
+            jogo.desistir();
+        } catch (ApostaInvalidaException ex) {
+            return true;
+        }
         rodadaConcluida(TipoJogo.BLACKJACK, apostaAtual, fichasAntes);
         atualizarSaldo();
         return true;
@@ -112,6 +130,7 @@ public class PainelBlackjack extends PainelJogo {
         campoAposta.setEnabled(!emRodada);
         pedir.setEnabled(emRodada);
         parar.setEnabled(emRodada);
+        dobrar.setEnabled(emRodada && jogo.podeDobrar());
     }
 
     private void comecarRodada() {
@@ -141,10 +160,24 @@ public class PainelBlackjack extends PainelJogo {
             return;
         }
         Som.carta();
+        dobrar.setEnabled(false);
         desenharMesa();
         if (!jogo.isRodadaEmAndamento()) {
             terminar();
         }
+    }
+
+    private void dobrarAposta() {
+        try {
+            jogo.dobrar();
+        } catch (ApostaInvalidaException | FichasInsuficientesException ex) {
+            mostrarErro(ex.getMessage());
+            return;
+        }
+        apostaAtual = jogo.getAposta().getValor();
+        Som.carta();
+        desenharMesa();
+        terminar();
     }
 
     private void pararRodada() {

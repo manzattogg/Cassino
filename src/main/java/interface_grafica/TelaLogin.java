@@ -13,6 +13,7 @@ import javax.swing.SwingConstants;
 
 import src.main.java.controle.CassinoController;
 import src.main.java.excecoes.LoginInvalidoException;
+import src.main.java.excecoes.PersistenciaException;
 
 public class TelaLogin extends JPanel {
 
@@ -36,21 +37,25 @@ public class TelaLogin extends JPanel {
 
         c.gridy = 0;
         c.insets = new Insets(0, 0, 24, 0);
-        add(Estilo.titulo("Entrar", 40), c);
+        c.insets = new Insets(0, 0, 32, 0);
+        add(Estilo.titulo("Entrar", Estilo.SUBTITULO), c);
 
-        c.insets = new Insets(6, 0, 2, 0);
+        c.insets = new Insets(0, 0, 8, 0);
         c.gridy = 1;
-        add(Estilo.rotulo("Usuário"), c);
+        add(rotuloCampo("USUÁRIO"), c);
         c.gridy = 2;
+        c.insets = new Insets(0, 0, 16, 0);
         add(campoUsuario, c);
         c.gridy = 3;
-        add(Estilo.rotulo("Senha"), c);
+        c.insets = new Insets(0, 0, 8, 0);
+        add(rotuloCampo("SENHA"), c);
         c.gridy = 4;
+        c.insets = new Insets(0, 0, 0, 0);
         add(campoSenha, c);
 
-        mensagem.setFont(Estilo.fonte(java.awt.Font.BOLD, 14));
+        mensagem.setFont(Estilo.fonte(java.awt.Font.PLAIN, Estilo.PEQUENO));
         c.gridy = 5;
-        c.insets = new Insets(12, 0, 12, 0);
+        c.insets = new Insets(16, 0, 16, 0);
         add(mensagem, c);
 
         JButton entrar = Estilo.botao("Entrar");
@@ -80,6 +85,12 @@ public class TelaLogin extends JPanel {
         });
     }
 
+    private static JLabel rotuloCampo(String texto) {
+        JLabel l = Estilo.legenda(texto);
+        l.setHorizontalAlignment(SwingConstants.LEFT);
+        return l;
+    }
+
     private void entrar() {
         try {
             controller.autenticar(campoUsuario.getText(), new String(campoSenha.getPassword()));
@@ -95,6 +106,8 @@ public class TelaLogin extends JPanel {
             entrouNoCassino();
         } catch (LoginInvalidoException ex) {
             Estilo.mensagem(mensagem, ex.getMessage(), true);
+        } catch (PersistenciaException ex) {
+            Estilo.mensagem(mensagem, "Não foi possível criar a conta. " + ex.getMessage(), true);
         }
     }
 

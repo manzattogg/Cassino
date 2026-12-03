@@ -45,7 +45,7 @@ public class JogoRoletaTest {
         boolean[] saiu = new boolean[37];
         for (int i = 0; i < 5000; i++) {
             JogoRoleta jogo = new JogoRoleta();
-            jogo.iniciarJogo(new Jogador("a", "b", 100), new ApostaPalpite(1, PalpiteFixoRoleta.PAR));
+            jogo.iniciarJogo(new Jogador("a", "b", 100), new ApostaPalpite(5, PalpiteFixoRoleta.PAR));
             saiu[jogo.getUltimoResultado()] = true;
         }
         for (int n = 0; n <= 36; n++) {

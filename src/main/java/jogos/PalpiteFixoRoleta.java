@@ -36,6 +36,36 @@ public enum PalpiteFixoRoleta implements AvaliadorPalpite {
         public boolean ganhou(int resultado) {
             return resultado >= 1 && resultado <= 36 && resultado % 2 == 1;
         }
+    },
+    PRIMEIRA_DUZIA(3){
+        @Override
+        public boolean ganhou(int resultado) {
+            return resultado >= 1 && resultado <= 12;
+        }
+    },
+    SEGUNDA_DUZIA(3){
+        @Override
+        public boolean ganhou(int resultado) {
+            return resultado >= 13 && resultado <= 24;
+        }
+    },
+    TERCEIRA_DUZIA(3){
+        @Override
+        public boolean ganhou(int resultado) {
+            return resultado >= 25 && resultado <= 36;
+        }
+    },
+    PRIMEIRA_METADE(2){
+        @Override
+        public boolean ganhou(int resultado) {
+            return resultado >= 1 && resultado <= 18;
+        }
+    },
+    SEGUNDA_METADE(2){
+        @Override
+        public boolean ganhou(int resultado) {
+            return resultado >= 19 && resultado <= 36;
+        }
     };
 
     private final int multiplicador;

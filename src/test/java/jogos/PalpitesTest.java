@@ -40,9 +40,10 @@ public class PalpitesTest {
     }
 
     @Test
-    void palpitesFixosPagamDobro() {
+    void palpitesFixosPagamDobroExcetoDuzias() {
         for (PalpiteFixoRoleta p : PalpiteFixoRoleta.values()) {
-            assertEquals(2, p.getMultiplicador());
+            boolean duzia = p.name().endsWith("_DUZIA");
+            assertEquals(duzia ? 3 : 2, p.getMultiplicador(), p.name());
         }
     }
 
@@ -87,5 +88,30 @@ public class PalpitesTest {
         assertEquals(2, PalpiteDados.MENOR_QUE_7.getMultiplicador());
         assertEquals(2, PalpiteDados.MAIOR_QUE_7.getMultiplicador());
         assertEquals(4, PalpiteDados.IGUAL_A_7.getMultiplicador());
+    }
+
+    @Test
+    void duziasCobremDe1a36SemSobreposicao() {
+        PalpiteFixoRoleta[] duzias = {PalpiteFixoRoleta.PRIMEIRA_DUZIA, PalpiteFixoRoleta.SEGUNDA_DUZIA,
+                PalpiteFixoRoleta.TERCEIRA_DUZIA};
+        for (int n = 1; n <= 36; n++) {
+            int acertos = 0;
+            for (PalpiteFixoRoleta d : duzias) {
+                if (d.ganhou(n)) acertos++;
+            }
+            assertEquals(1, acertos, "numero " + n + " deveria estar em exatamente uma duzia");
+        }
+        assertTrue(PalpiteFixoRoleta.PRIMEIRA_DUZIA.ganhou(12));
+        assertTrue(PalpiteFixoRoleta.SEGUNDA_DUZIA.ganhou(13));
+        assertTrue(PalpiteFixoRoleta.TERCEIRA_DUZIA.ganhou(36));
+        assertEquals(3, PalpiteFixoRoleta.PRIMEIRA_DUZIA.getMultiplicador());
+    }
+
+    @Test
+    void metadesDividemEm18() {
+        assertTrue(PalpiteFixoRoleta.PRIMEIRA_METADE.ganhou(18));
+        assertFalse(PalpiteFixoRoleta.PRIMEIRA_METADE.ganhou(19));
+        assertTrue(PalpiteFixoRoleta.SEGUNDA_METADE.ganhou(19));
+        assertEquals(2, PalpiteFixoRoleta.SEGUNDA_METADE.getMultiplicador());
     }
 }

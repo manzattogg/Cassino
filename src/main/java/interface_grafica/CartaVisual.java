@@ -83,9 +83,9 @@ public class CartaVisual extends JComponent {
 
         boolean vermelha = carta.getNaipe() == Naipe.COPAS || carta.getNaipe() == Naipe.OUROS;
         g2.setColor(vermelha ? new Color(0xC62828) : new Color(0x1B1B1B));
-        g2.setFont(new Font("SansSerif", Font.BOLD, 20));
+        g2.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
         g2.drawString(carta.getValor().getSimbolo(), 10, 26);
-        g2.setFont(new Font("SansSerif", Font.PLAIN, 40));
+        g2.setFont(Estilo.fonte(Font.PLAIN, Estilo.TITULO));
         FontMetrics fm = g2.getFontMetrics();
         String naipe = simbolo(carta.getNaipe());
         g2.drawString(naipe, (getWidth() - fm.stringWidth(naipe)) / 2, getHeight() / 2 + 18);

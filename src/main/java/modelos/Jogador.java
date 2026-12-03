@@ -12,6 +12,9 @@ public class Jogador {
     private int fichas;
     private List<RegistroJogada> historico;
 
+    // data (AAAA-MM-DD) do último bônus resgatado
+    private String dataUltimoBonus;
+
     public Jogador(String usuario, String senha, int fichas) {
         this.usuario = usuario;
         this.senha = senha;
@@ -34,7 +37,18 @@ public class Jogador {
     }
 
     public List<RegistroJogada> getHistorico() {
+        if (historico == null) {
+            historico = new ArrayList<>();
+        }
         return historico;
+    }
+
+    public String getDataUltimoBonus() {
+        return dataUltimoBonus;
+    }
+
+    public void setDataUltimoBonus(String data) {
+        this.dataUltimoBonus = data;
     }
 
     // métodos de fichas e histórico
@@ -52,7 +66,7 @@ public class Jogador {
     }
 
     public void adicionarRegistro(RegistroJogada registro) { // cada jogador está assiociado a um histórico de jogadas, que é atualizado a cada aposta
-        this.historico.add(registro);
+        getHistorico().add(registro);
     }
 
 }

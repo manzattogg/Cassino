@@ -31,7 +31,7 @@ public class JogoCacaNiquelTest {
     void aRodadaTerminaSozinha() throws Exception {
         JogoCacaNiquel jogo = new JogoCacaNiquel();
         jogo.iniciarJogo(new Jogador("a", "b", 100), new ApostaCacaNiquel(10));
-        assertThrows(IllegalStateException.class, () -> jogo.encerrarRodada(0));
+        assertFalse(jogo.isRodadaEmAndamento());
     }
 
     @Test

@@ -1,7 +1,8 @@
 package src.main.java.interface_grafica;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
@@ -16,10 +17,14 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
 import javax.swing.table.DefaultTableModel;
 
 import src.main.java.controle.CassinoController;
+import src.main.java.excecoes.BonusIndisponivelException;
+import src.main.java.excecoes.PersistenciaException;
 import src.main.java.jogos.TipoJogo;
+import src.main.java.modelos.Estatisticas;
 import src.main.java.modelos.Jogador;
 import src.main.java.modelos.RegistroJogada;
 
@@ -31,6 +36,7 @@ public class TelaLobby extends JPanel {
     private final JLabel fichas = new JLabel("", SwingConstants.RIGHT);
     private final DefaultTableModel modeloRanking = modelo("#", "Jogador", "Fichas");
     private final DefaultTableModel modeloHistorico = modelo("Jogo", "Aposta", "Prêmio", "Resultado");
+    private final DefaultTableModel modeloEstatisticas = modelo("Estatística", "Valor");
 
     public TelaLobby(JanelaPrincipal janela, CassinoController controller) {
         this.janela = janela;
@@ -45,9 +51,9 @@ public class TelaLobby extends JPanel {
     }
 
     private JPanel montarTopo() {
-        saudacao.setFont(Estilo.fonte(Font.BOLD, 24));
+        saudacao.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
         saudacao.setForeground(Estilo.TEXTO);
-        fichas.setFont(Estilo.fonte(Font.BOLD, 24));
+        fichas.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
         fichas.setForeground(Estilo.DOURADO);
         JPanel topo = new JPanel(new BorderLayout());
         topo.setOpaque(false);
@@ -57,37 +63,45 @@ public class TelaLobby extends JPanel {
     }
 
     private JPanel montarCentro() {
-        JPanel centro = new JPanel(new GridLayout(1, 2, 24, 0));
+        JPanel centro = new JPanel(new BorderLayout(24, 0));
         centro.setOpaque(false);
 
-        JPanel mesas = new JPanel(new GridLayout(4, 1, 0, 12));
+        JPanel mesas = new JPanel(new GridLayout(4, 1, 0, 16));
         mesas.setOpaque(false);
-        mesas.add(botaoMesa("Blackjack", "Chegue a 21 sem estourar", TipoJogo.BLACKJACK));
-        mesas.add(botaoMesa("Roleta", "Cor, par/ímpar ou número", TipoJogo.ROLETA));
-        mesas.add(botaoMesa("Dados", "Menor, igual ou maior que 7", TipoJogo.DADOS));
-        mesas.add(botaoMesa("Caça-níquel", "Três símbolos iguais", TipoJogo.CACA_NIQUEL));
-        centro.add(mesas);
+        mesas.setPreferredSize(new Dimension(320, 0));
+        mesas.add(botaoMesa(TipoJogo.BLACKJACK));
+        mesas.add(botaoMesa(TipoJogo.ROLETA));
+        mesas.add(botaoMesa(TipoJogo.DADOS));
+        mesas.add(botaoMesa(TipoJogo.CACA_NIQUEL));
+        centro.add(mesas, BorderLayout.WEST);
 
         JTabbedPane abas = new JTabbedPane();
-        abas.setFont(Estilo.fonte(Font.BOLD, 14));
-        abas.addTab("Ranking (top 10)", tabela(modeloRanking));
-        abas.addTab("Meu histórico", tabela(modeloHistorico));
-        centro.add(abas);
+        abas.setFont(Estilo.fonte(Font.PLAIN, Estilo.PEQUENO));
+        abas.setFocusable(false);
+        abas.addTab("RANKING", tabela(modeloRanking, 1, 4, 2));
+        abas.addTab("HISTÓRICO", tabela(modeloHistorico, 3, 2, 2));
+        abas.addTab("RESUMO", tabela(modeloEstatisticas, 3, 2));
+        centro.add(abas, BorderLayout.CENTER);
         return centro;
     }
 
     private JPanel montarRodape() {
-        JButton bonus = Estilo.botao("Resgatar bônus");
-        JButton sair = Estilo.botaoSecundario("Sair da conta");
+        JButton bonus = Estilo.botao("Bônus");
+        JButton sair = Estilo.botaoSecundario("Sair");
         bonus.addActionListener(e -> resgatarBonus());
         sair.addActionListener(e -> {
-            controller.sair();
-            janela.trocarPainel(JanelaPrincipal.INICIAL);
+            try {
+                controller.sair();
+                janela.trocarPainel(JanelaPrincipal.INICIAL);
+            } catch (PersistenciaException ex) {
+                // não desconecta: o jogador pode tentar sair de novo sem perder o progresso
+                Estilo.avisarFalhaAoSalvar(this, ex);
+            }
         });
-        JButton som = Estilo.botaoSecundario("Som: ligado");
+        JButton som = Estilo.botaoSecundario("Som ligado");
         som.addActionListener(e -> {
             Som.setLigado(!Som.isLigado());
-            som.setText(Som.isLigado() ? "Som: ligado" : "Som: desligado");
+            som.setText(Som.isLigado() ? "Som ligado" : "Som mudo");
         });
         JPanel rodape = new JPanel(new GridLayout(1, 3, 16, 0));
         rodape.setOpaque(false);
@@ -100,25 +114,31 @@ public class TelaLobby extends JPanel {
         return envolta;
     }
 
-    private JButton botaoMesa(String nome, String descricao, TipoJogo jogo) {
-        JButton b = new JButton("<html><div style='text-align:center'><span style='font-size:22px'><b>" + nome
-                + "</b></span><br><span style='font-size:12px'>" + descricao + "</span></div></html>");
-        b.setForeground(Estilo.TEXTO);
-        b.setBackground(Estilo.FUNDO_ESCURO);
-        b.setOpaque(true);
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createLineBorder(Estilo.DOURADO, 2));
-        b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+    private JButton botaoMesa(TipoJogo jogo) {
+        JButton b = Estilo.botaoSecundario("");
+        b.setLayout(new GridLayout(2, 1, 0, 12));
+        b.setBorder(BorderFactory.createEmptyBorder(32, 16, 32, 16));
+        JLabel nome = Estilo.rotulo(jogo.getNome());
+        nome.setHorizontalAlignment(SwingConstants.CENTER);
+        nome.setVerticalAlignment(SwingConstants.BOTTOM);
+        JLabel limites = Estilo.legenda(jogo.getApostaMinima() + " – " + jogo.getApostaMaxima() + " fichas");
+        limites.setVerticalAlignment(SwingConstants.TOP);
+        b.add(nome);
+        b.add(limites);
         b.addActionListener(e -> janela.abrirMesa(jogo));
         return b;
     }
 
     private void resgatarBonus() {
-        if (controller.resgatarBonusDiario()) {
+        try {
+            controller.resgatarBonusDiario();
             atualizar();
             JOptionPane.showMessageDialog(this, "Você recebeu " + controller.getValorBonus() + " fichas!");
-        } else {
-            JOptionPane.showMessageDialog(this, "O bônus só pode ser resgatado quando você está sem fichas.");
+        } catch (BonusIndisponivelException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        } catch (PersistenciaException ex) {
+            atualizar();
+            Estilo.avisarFalhaAoSalvar(this, ex);
         }
     }
 
@@ -141,18 +161,26 @@ public class TelaLobby extends JPanel {
         List<RegistroJogada> historico = jogador.getHistorico();
         for (int i = historico.size() - 1; i >= 0 && i >= historico.size() - 30; i--) {
             RegistroJogada r = historico.get(i);
-            String resultado = r.getPremio() > r.getAposta() ? "Ganhou" : r.getPremio() == r.getAposta() ? "Empate" : "Perdeu";
-            modeloHistorico.addRow(new Object[] {nomeJogo(r.getJogo()), r.getAposta(), r.getPremio(), resultado});
+            modeloHistorico.addRow(new Object[] {nomeJogo(r.getJogo()), r.getAposta(), comSinal(r.getPremio() - r.getAposta())});
         }
+
+        Estatisticas est = new Estatisticas(historico);
+        modeloEstatisticas.setRowCount(0);
+        modeloEstatisticas.addRow(new Object[] {"Jogadas", est.getTotalJogadas()});
+        modeloEstatisticas.addRow(new Object[] {"Vitórias", est.getVitorias()});
+        modeloEstatisticas.addRow(new Object[] {"Derrotas", est.getDerrotas()});
+        modeloEstatisticas.addRow(new Object[] {"Empates", est.getEmpates()});
+        modeloEstatisticas.addRow(new Object[] {"Acerto", String.format("%.0f%%", est.getTaxaVitoria())});
+        modeloEstatisticas.addRow(new Object[] {"Maior prêmio", est.getMaiorPremio()});
+        modeloEstatisticas.addRow(new Object[] {"Lucro", comSinal(est.getSaldoLiquido())});
+    }
+
+    private static String comSinal(int valor) {
+        return valor > 0 ? "+" + valor : String.valueOf(valor);
     }
 
     static String nomeJogo(TipoJogo jogo) {
-        switch (jogo) {
-            case BLACKJACK: return "Blackjack";
-            case ROLETA: return "Roleta";
-            case DADOS: return "Dados";
-            default: return "Caça-níquel";
-        }
+        return jogo.getNome();
     }
 
     private static DefaultTableModel modelo(String... colunas) {
@@ -164,27 +192,56 @@ public class TelaLobby extends JPanel {
         };
     }
 
-    private static JScrollPane tabela(DefaultTableModel modelo) {
+    private static JScrollPane tabela(DefaultTableModel modelo, int... pesos) {
         JTable t = new JTable(modelo);
-        t.setRowHeight(28);
-        t.setFont(Estilo.fonte(Font.PLAIN, 15));
+        t.setRowHeight(32);
+        t.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
         t.setBackground(Estilo.FUNDO_ESCURO);
         t.setForeground(Estilo.TEXTO);
-        t.setGridColor(new Color(0x1E5A47));
-        t.setSelectionBackground(new Color(0x1E5A47));
-        t.getTableHeader().setFont(Estilo.fonte(Font.BOLD, 14));
-        t.getTableHeader().setBackground(Estilo.DOURADO);
-        t.getTableHeader().setForeground(new Color(0x1B1B1B));
-        DefaultTableCellRenderer centro = new DefaultTableCellRenderer();
-        centro.setHorizontalAlignment(SwingConstants.CENTER);
-        centro.setBackground(Estilo.FUNDO_ESCURO);
-        centro.setForeground(Estilo.TEXTO);
+        t.setShowGrid(false);
+        t.setIntercellSpacing(new Dimension(0, 0));
+        t.setFocusable(false);
+        t.setRowSelectionAllowed(false);
+        t.setFillsViewportHeight(true);
+
+        JTableHeader cabecalho = t.getTableHeader();
+        cabecalho.setReorderingAllowed(false);
+        cabecalho.setResizingAllowed(false);
+        cabecalho.setPreferredSize(new Dimension(0, 32));
+        DefaultTableCellRenderer titulo = new DefaultTableCellRenderer();
+        titulo.setHorizontalAlignment(SwingConstants.CENTER);
+        titulo.setFont(Estilo.fonte(Font.PLAIN, Estilo.PEQUENO));
+        titulo.setBackground(Estilo.FUNDO_ESCURO);
+        titulo.setForeground(Estilo.TEXTO_SUAVE);
+        titulo.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, Estilo.DOURADO));
+        cabecalho.setDefaultRenderer((tabela, valor, sel, foco, linha, coluna) -> {
+            titulo.setText(String.valueOf(valor).toUpperCase());
+            return titulo;
+        });
+
+        DefaultTableCellRenderer celula = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabela, Object valor, boolean sel, boolean foco,
+                    int linha, int coluna) {
+                super.getTableCellRendererComponent(tabela, valor, false, false, linha, coluna);
+                String texto = String.valueOf(valor);
+                setForeground(texto.startsWith("+") ? Estilo.SUCESSO
+                        : texto.startsWith("-") ? Estilo.ERRO : Estilo.TEXTO);
+                return this;
+            }
+        };
+        celula.setHorizontalAlignment(SwingConstants.CENTER);
+        celula.setBackground(Estilo.FUNDO_ESCURO);
         for (int i = 0; i < t.getColumnCount(); i++) {
-            t.getColumnModel().getColumn(i).setCellRenderer(centro);
+            t.getColumnModel().getColumn(i).setCellRenderer(celula);
+            if (i < pesos.length) {
+                t.getColumnModel().getColumn(i).setPreferredWidth(pesos[i] * 100);
+            }
         }
+
         JScrollPane rolagem = new JScrollPane(t);
         rolagem.getViewport().setBackground(Estilo.FUNDO_ESCURO);
-        rolagem.setBorder(BorderFactory.createLineBorder(Estilo.DOURADO));
+        rolagem.setBorder(BorderFactory.createEmptyBorder());
         return rolagem;
     }
 }

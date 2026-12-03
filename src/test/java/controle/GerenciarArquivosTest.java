@@ -8,6 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import src.main.java.controle.GerenciarArquivos;
+import src.main.java.excecoes.PersistenciaException;
 import src.main.java.jogos.TipoJogo;
 import src.main.java.modelos.Jogador;
 import src.main.java.modelos.RegistroJogada;
@@ -106,6 +107,68 @@ public class GerenciarArquivosTest {
         comArquivoLimpo(g -> {
             Files.writeString(Path.of("jogadores.json"), "");
             assertTrue(g.carregarJogadores().isEmpty());
+        });
+    }
+
+    @Test
+    void jsonCorrompidoNaoLancaExcecaoEGuardaUmaCopia() throws Exception {
+        Path copia = Path.of("jogadores.json.corrompido");
+        byte[] copiaOriginal = Files.exists(copia) ? Files.readAllBytes(copia) : null;
+        try {
+            comArquivoLimpo(g -> {
+                Files.writeString(Path.of("jogadores.json"), "[{\"usuario\":\"ana\",");
+                assertTrue(g.carregarJogadores().isEmpty());
+                assertFalse(Files.exists(Path.of("jogadores.json")), "o arquivo ruim deveria sair do caminho");
+                assertEquals("[{\"usuario\":\"ana\",", Files.readString(copia));
+                // depois disso o cassino volta a funcionar normalmente
+                assertTrue(g.cadastrarJogador(new Jogador("ana", "123", 1000)));
+                assertNotNull(g.buscarJogador("ana"));
+            });
+        } finally {
+            Files.deleteIfExists(copia);
+            if (copiaOriginal != null) {
+                Files.write(copia, copiaOriginal);
+            }
+        }
+    }
+
+    @Test
+    void entradasNulasOuSemUsuarioSaoIgnoradas() throws Exception {
+        comArquivoLimpo(g -> {
+            Files.writeString(Path.of("jogadores.json"), "[null, {}, {\"usuario\":\"ana\",\"senha\":\"1\",\"fichas\":5}]");
+            List<Jogador> todos = g.carregarJogadores();
+            assertEquals(1, todos.size());
+            assertEquals("ana", todos.get(0).getUsuario());
+        });
+    }
+
+    @Test
+    void jsonSemHistoricoNaoQuebra() throws Exception {
+        comArquivoLimpo(g -> {
+            Files.writeString(Path.of("jogadores.json"), "[{\"usuario\":\"ana\",\"senha\":\"1\",\"fichas\":5}]");
+            Jogador ana = g.buscarJogador("ana");
+            assertNotNull(ana.getHistorico());
+            assertTrue(ana.getHistorico().isEmpty());
+            ana.adicionarRegistro(new RegistroJogada(TipoJogo.DADOS, 5, false, 0));
+            assertEquals(1, ana.getHistorico().size());
+        });
+    }
+
+    @Test
+    void falhaAoGravarLancaPersistenciaExceptionESemEstragarOArquivo() throws Exception {
+        Path tmp = Path.of("jogadores.json.tmp");
+        comArquivoLimpo(g -> {
+            g.cadastrarJogador(new Jogador("ana", "1", 10));
+            String antes = Files.readString(Path.of("jogadores.json"));
+            // uma pasta no lugar do arquivo temporário faz a gravação falhar
+            Files.createDirectory(tmp);
+            try {
+                assertThrows(PersistenciaException.class, () -> g.cadastrarJogador(new Jogador("bia", "2", 20)));
+            } finally {
+                Files.deleteIfExists(tmp);
+            }
+            assertEquals(antes, Files.readString(Path.of("jogadores.json")), "o arquivo original deve ficar intacto");
+            assertEquals(1, g.carregarJogadores().size());
         });
     }
 }

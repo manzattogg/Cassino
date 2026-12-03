@@ -25,8 +25,9 @@ public class ApostaTest {
     void getValorEDobrarAposta() throws ApostaInvalidaException {
         ApostaBlackjack a = new ApostaBlackjack(30);
         assertEquals(30, a.getValor());
-        a.dobrarAposta();
-        assertEquals(60, a.getValor());
+        ApostaBlackjack d = a.dobrada();
+        assertEquals(60, d.getValor());
+        assertEquals(30, a.getValor());
     }
 
     @Test

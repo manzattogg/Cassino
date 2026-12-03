@@ -10,7 +10,6 @@ import java.awt.Insets;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
-import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -44,13 +43,21 @@ public class PainelCacaNiquel extends PainelJogo {
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridy = 0;
-        c.insets = new Insets(0, 14, 0, 14);
+        c.insets = new Insets(0, 0, 0, 32);
         c.gridx = 0;
         add(montarTabela(), c);
         c.gridx = 1;
+        c.insets = new Insets(0, 0, 0, 0);
         add(montarRolos(), c);
-        c.gridx = 2;
+
+        c.gridx = 0;
+        c.gridwidth = 2;
+        c.gridy = 1;
+        c.insets = new Insets(16, 0, 8, 0);
         add(montarControles(), c);
+        c.gridy = 2;
+        c.insets = new Insets(0, 0, 0, 0);
+        add(mensagem, c);
 
         for (int i = 0; i < 3; i++) {
             mostrar(i, null);
@@ -66,11 +73,13 @@ public class PainelCacaNiquel extends PainelJogo {
         c.insets = new Insets(4, 0, 4, 0);
         c.anchor = GridBagConstraints.WEST;
         c.gridy = 0;
-        tabela.add(Estilo.rotulo("Três iguais pagam:"), c);
+        c.insets = new Insets(0, 0, 16, 0);
+        tabela.add(Estilo.legenda("TRÊS IGUAIS"), c);
+        c.insets = new Insets(4, 0, 4, 0);
         for (int i = sorteaveis.length - 1; i >= 0; i--) {
             SimbolosCacaNiquel s = sorteaveis[i];
-            JLabel linha = Estilo.rotulo(" " + s.getMultiplicador() + "x   " + nome(s));
-            linha.setFont(Estilo.fonte(Font.BOLD, 16));
+            JLabel linha = Estilo.rotulo(s.getMultiplicador() + "x");
+            linha.setIconTextGap(16);
             BufferedImage icone = Imagens.get("cacaniquel/" + MaquinaCacaNiquel.nomeImagem(s) + "_icone.png");
             if (icone != null) {
                 linha.setIcon(new ImageIcon(icone));
@@ -92,30 +101,19 @@ public class PainelCacaNiquel extends PainelJogo {
             rolos[i] = new JLabel("?", SwingConstants.CENTER);
             rolos[i].setOpaque(true);
             rolos[i].setPreferredSize(new Dimension(110, 130));
-            rolos[i].setFont(Estilo.fonte(Font.BOLD, 22));
-            rolos[i].setBorder(BorderFactory.createLineBorder(Estilo.DOURADO, 4));
+            rolos[i].setFont(Estilo.fonte(Font.PLAIN, Estilo.PEQUENO));
+            rolos[i].setBorder(Estilo.borda());
             painel.add(rolos[i]);
         }
         return painel;
     }
 
     private JPanel montarControles() {
-        JPanel controles = new JPanel(new GridBagLayout());
+        JPanel controles = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         controles.setOpaque(false);
-        controles.setPreferredSize(new Dimension(280, 200));
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0;
-        c.insets = new Insets(6, 0, 6, 0);
-        c.gridy = 0;
-        controles.add(Estilo.rotulo("Aposta:"), c);
-        c.gridy = 1;
-        controles.add(campoAposta, c);
-        c.gridy = 2;
-        controles.add(girar, c);
-        c.gridy = 3;
-        mensagem.setPreferredSize(new Dimension(280, 50));
-        mensagem.setText("<html><div style='text-align:center;width:260px'> </div></html>");
-        controles.add(mensagem, c);
+        controles.add(Estilo.rotulo("Aposta"));
+        controles.add(campoAposta);
+        controles.add(girar);
         return controles;
     }
 
@@ -127,12 +125,6 @@ public class PainelCacaNiquel extends PainelJogo {
     @Override
     public boolean podeSair() {
         return girar.isEnabled();
-    }
-
-    @Override
-    protected void mostrarResultado(String detalhe, int ganhoLiquido) {
-        super.mostrarResultado(detalhe, ganhoLiquido);
-        mensagem.setText("<html><div style='text-align:center;width:260px'>" + mensagem.getText() + "</div></html>");
     }
 
     private void jogar() {
@@ -147,6 +139,8 @@ public class PainelCacaNiquel extends PainelJogo {
         }
 
         int apostado = valor;
+        // o resultado já foi decidido pelo modelo: registra agora, a animação é só visual
+        int ganho = registrarRodada(TipoJogo.CACA_NIQUEL, apostado, antes);
         SimbolosCacaNiquel[] finais = jogo.getUltimosSimbolos();
         girar.setEnabled(false);
         mensagem.setText(" ");
@@ -173,7 +167,7 @@ public class PainelCacaNiquel extends PainelJogo {
             if (maquina != null) {
                 maquina.setAlavancaPuxada(false);
             }
-            int ganho = rodadaConcluida(TipoJogo.CACA_NIQUEL, apostado, antes);
+            tocarSomResultado(ganho);
             mostrarResultado("", ganho);
             atualizarSaldo();
             girar.setEnabled(true);

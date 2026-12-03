@@ -5,11 +5,12 @@ import java.util.List;
 
 import src.main.java.apostas.ApostaBlackjack;
 import src.main.java.excecoes.ApostaInvalidaException;
+import src.main.java.excecoes.FichasInsuficientesException;
 import src.main.java.modelos.Baralho;
 import src.main.java.modelos.Carta;
 import src.main.java.modelos.ValorCarta;
 
-public class JogoBlackjack extends JogoCassino implements JogodeCarta {
+public class JogoBlackjack extends JogoCassino<ApostaBlackjack> implements JogodeCarta {
     
     private Baralho baralho;
     private List<Carta> maoJogador;
@@ -49,15 +50,14 @@ public class JogoBlackjack extends JogoCassino implements JogodeCarta {
         int valorMaoJogador = calcularValorMao(maoJogador);
         int valorMaoDealer = calcularValorMao(maoDealer);
 
-        ApostaBlackjack apostaBlackjack = (ApostaBlackjack) this.aposta;
 
         // testar blackjack natural
         if (valorMaoJogador == 21 && valorMaoDealer == 21) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.EMPATE));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.EMPATE));
         } else if (valorMaoJogador == 21) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.BLACKJACK_NATURAL));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.BLACKJACK_NATURAL));
         } else if (valorMaoDealer == 21) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.DERROTA));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.DERROTA));
         }
 
     }
@@ -90,20 +90,58 @@ public class JogoBlackjack extends JogoCassino implements JogodeCarta {
 
     }
 
+    // só dá para dobrar com as duas primeiras cartas
+    public boolean podeDobrar() {
+        return rodadaEmAndamento && maoJogador.size() == 2;
+    }
+
+    // dobra a aposta, recebe exatamente mais uma carta e encerra a jogada do jogador
+    public void dobrar() throws ApostaInvalidaException, FichasInsuficientesException {
+        if (!podeDobrar()) {
+            throw new ApostaInvalidaException("Só é possível dobrar com as duas primeiras cartas.");
+        }
+        if (jogador.getFichas() < aposta.getValor()) {
+            throw new FichasInsuficientesException("Fichas insuficientes para dobrar a aposta.");
+        }
+        jogador.removerFichas(aposta.getValor());
+        aposta = aposta.dobrada();
+        maoJogador.add(baralho.comprarCarta());
+        if (calcularValorMao(maoJogador) > 21) {
+                encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.DERROTA));
+        } else {
+            parar();
+        }
+    }
+
+    public void desistir() throws ApostaInvalidaException {
+        exigirRodadaEmAndamento();
+        encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.DERROTA));
+    }
+
+    public int getCartasNoBaralho() {
+        return baralho.getQuantidade();
+    }
+
+    private void exigirRodadaEmAndamento() throws ApostaInvalidaException {
+        if (!rodadaEmAndamento) {
+            throw new ApostaInvalidaException("Não há rodada em andamento.");
+        }
+    }
+
     public void pedirCartaJogador() throws ApostaInvalidaException {
+        exigirRodadaEmAndamento();
         maoJogador.add(baralho.comprarCarta());
         int valorMaoJogador = calcularValorMao(maoJogador);
 
-        ApostaBlackjack apostaBlackjack = (ApostaBlackjack) this.aposta;
 
         if (valorMaoJogador > 21){
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.DERROTA));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.DERROTA));
         }
     }
 
     public void parar() throws ApostaInvalidaException{
+        exigirRodadaEmAndamento();
 
-        ApostaBlackjack apostaBlackjack = (ApostaBlackjack) this.aposta;
 
         jogarDealer();
 
@@ -111,13 +149,13 @@ public class JogoBlackjack extends JogoCassino implements JogodeCarta {
         int valorMaoDealer = calcularValorMao(maoDealer);
 
         if (valorMaoDealer > 21) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.VITORIA));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.VITORIA));
         } else if (valorMaoJogador == valorMaoDealer) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.EMPATE));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.EMPATE));
         } else if (valorMaoJogador > valorMaoDealer) {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.VITORIA));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.VITORIA));
         } else {
-            encerrarRodada(apostaBlackjack.calcularPremio(ResultadosBlackjack.DERROTA));
+            encerrarRodada(aposta.calcularPremio(ResultadosBlackjack.DERROTA));
         }
 
     }

@@ -19,10 +19,10 @@ public class TelaInicial extends JPanel {
         c.insets = new Insets(6, 0, 6, 0);
 
         c.gridy = 0;
-        add(Estilo.titulo("VEGAS DE BARÃO", 54), c);
+        add(Estilo.titulo("VEGAS DE BARÃO", Estilo.TITULO), c);
         c.gridy = 1;
-        c.insets = new Insets(0, 0, 40, 0);
-        JLabel sub = Estilo.rotulo("O cassino mais perto do Barão Geraldo");
+        c.insets = new Insets(8, 0, 48, 0);
+        JLabel sub = Estilo.legenda("O cassino mais perto do Barão Geraldo");
         add(sub, c);
 
         c.insets = new Insets(8, 0, 8, 0);

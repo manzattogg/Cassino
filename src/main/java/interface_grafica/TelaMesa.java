@@ -3,6 +3,7 @@ package src.main.java.interface_grafica;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -22,7 +23,8 @@ public class TelaMesa extends JPanel {
     private final CardLayout cartas = new CardLayout();
     private final JPanel centro = new JPanel(cartas);
     private final Map<TipoJogo, PainelJogo> paineis = new EnumMap<>(TipoJogo.class);
-    private final JLabel titulo = Estilo.titulo("", 30);
+    private final JLabel titulo = Estilo.titulo("", Estilo.NORMAL);
+    private final JLabel limites = Estilo.legenda(" ");
     private final JLabel fichas = new JLabel("", SwingConstants.RIGHT);
     private PainelJogo atual;
 
@@ -45,16 +47,23 @@ public class TelaMesa extends JPanel {
 
         JButton voltar = Estilo.botaoSecundario("← Lobby");
         voltar.addActionListener(e -> voltarAoLobby());
-        fichas.setFont(Estilo.fonte(Font.BOLD, 22));
+        fichas.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
         fichas.setForeground(Estilo.DOURADO);
 
         JPanel topo = new JPanel(new BorderLayout());
         topo.setOpaque(false);
+        topo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 2, 0, Estilo.FUNDO_ESCURO),
+                BorderFactory.createEmptyBorder(0, 0, 16, 0)));
         topo.add(voltar, BorderLayout.WEST);
-        topo.add(titulo, BorderLayout.CENTER);
+        JPanel cabecalho = new JPanel(new GridLayout(2, 1, 0, 8));
+        cabecalho.setOpaque(false);
+        cabecalho.add(titulo);
+        cabecalho.add(limites);
+        topo.add(cabecalho, BorderLayout.CENTER);
         topo.add(fichas, BorderLayout.EAST);
-        voltar.setPreferredSize(new java.awt.Dimension(170, 42));
-        fichas.setPreferredSize(new java.awt.Dimension(170, 42));
+        voltar.setPreferredSize(new java.awt.Dimension(224, 40));
+        fichas.setPreferredSize(new java.awt.Dimension(224, 40));
 
         add(topo, BorderLayout.NORTH);
         add(centro, BorderLayout.CENTER);
@@ -62,10 +71,15 @@ public class TelaMesa extends JPanel {
 
     public void abrir(TipoJogo jogo) {
         atual = paineis.get(jogo);
-        titulo.setText(TelaLobby.nomeJogo(jogo));
+        titulo.setText(jogo.getNome());
+        limites.setText("Aposta " + jogo.getApostaMinima() + " – " + jogo.getApostaMaxima());
         atual.aoAbrir();
         cartas.show(centro, jogo.name());
         atualizarSaldoCabecalho();
+    }
+
+    public boolean podeFecharJanela() {
+        return atual == null || atual.podeFecharJanela();
     }
 
     public void atualizarSaldoCabecalho() {

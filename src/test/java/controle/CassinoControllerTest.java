@@ -3,10 +3,15 @@ package src.test.java.controle;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import src.main.java.controle.CassinoController;
+import src.main.java.excecoes.BonusIndisponivelException;
 import src.main.java.excecoes.LoginInvalidoException;
 import src.main.java.jogos.TipoJogo;
 import src.main.java.modelos.Jogador;
@@ -106,13 +111,41 @@ public class CassinoControllerTest {
     void bonusSoLiberaComSaldoZerado() throws Exception {
         comArquivoLimpo(c -> {
             Jogador j = c.cadastrarNovoJogador("diego", "123");
-            assertFalse(c.resgatarBonusDiario());
+            assertThrows(BonusIndisponivelException.class, c::resgatarBonusDiario);
             assertEquals(1000, j.getFichas());
             j.removerFichas(1000);
-            assertTrue(c.resgatarBonusDiario());
+            c.resgatarBonusDiario();
             assertEquals(c.getValorBonus(), j.getFichas());
-            assertFalse(c.resgatarBonusDiario());
+            assertThrows(BonusIndisponivelException.class, c::resgatarBonusDiario);
         });
+    }
+
+    @Test
+    void bonusSoPodeSerResgatadoUmaVezPorDia() throws Exception {
+        File arquivo = new File("jogadores.json");
+        byte[] original = arquivo.exists() ? Files.readAllBytes(arquivo.toPath()) : null;
+        Files.deleteIfExists(arquivo.toPath());
+        try {
+            Instant hoje = Instant.parse("2026-11-20T12:00:00Z");
+            CassinoController c = new CassinoController(Clock.fixed(hoje, ZoneOffset.UTC));
+            Jogador j = c.cadastrarNovoJogador("diego", "123");
+            j.removerFichas(1000);
+            c.resgatarBonusDiario();
+            j.removerFichas(j.getFichas());
+            assertThrows(BonusIndisponivelException.class, c::resgatarBonusDiario);
+            c.sair();
+
+            // no dia seguinte o bônus volta a ficar disponível (e a data gravada no arquivo é respeitada)
+            CassinoController amanha = new CassinoController(Clock.fixed(hoje.plus(Duration.ofDays(1)), ZoneOffset.UTC));
+            amanha.autenticar("diego", "123");
+            amanha.resgatarBonusDiario();
+            assertEquals(amanha.getValorBonus(), amanha.getJogador().getFichas());
+        } finally {
+            Files.deleteIfExists(arquivo.toPath());
+            if (original != null) {
+                Files.write(Path.of("jogadores.json"), original);
+            }
+        }
     }
 
     @Test

@@ -5,7 +5,7 @@ import java.util.Random;
 import src.main.java.apostas.ApostaCacaNiquel;
 import src.main.java.excecoes.ApostaInvalidaException;
 
-public class JogoCacaNiquel extends JogoCassino {
+public class JogoCacaNiquel extends JogoCassino<ApostaCacaNiquel> {
     
     private Random random;
     private final RoloVirtual rolo1;
@@ -53,7 +53,6 @@ public class JogoCacaNiquel extends JogoCassino {
             simboloResultado = s1;
         }
 
-        ApostaCacaNiquel aposta = (ApostaCacaNiquel) this.getAposta();
         int premioTotal = aposta.calcularPremio(simboloResultado);
         encerrarRodada(premioTotal);
     }

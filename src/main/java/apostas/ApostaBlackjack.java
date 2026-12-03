@@ -9,15 +9,19 @@ public class ApostaBlackjack extends Aposta<ResultadosBlackjack> {
         super(valor);
     }
 
+    public ApostaBlackjack dobrada() throws ApostaInvalidaException {
+        return new ApostaBlackjack(getValor() * 2);
+    }
+
     @Override 
     public int calcularPremio(ResultadosBlackjack resultado) throws ApostaInvalidaException {
         switch (resultado) {
             case VITORIA:
-                return this.valor * 2; // dobro
+                return getValor() * 2; // dobro
             case BLACKJACK_NATURAL:
-                return (int)(this.valor * 2.5); // duas vezes e meia
+                return (int)(getValor() * 2.5); // duas vezes e meia
             case EMPATE:
-                return this.valor; // valor da aposta
+                return getValor(); // valor da aposta
             case DERROTA:
                 return 0; // perdeu a aposta
             default:

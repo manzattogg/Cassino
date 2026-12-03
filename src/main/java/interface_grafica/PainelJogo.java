@@ -9,12 +9,13 @@ import javax.swing.SwingConstants;
 
 import src.main.java.controle.CassinoController;
 import src.main.java.excecoes.ApostaInvalidaException;
+import src.main.java.excecoes.PersistenciaException;
 import src.main.java.jogos.TipoJogo;
 
 public abstract class PainelJogo extends JPanel {
 
     protected final CassinoController controller;
-    protected final JTextField campoAposta = Estilo.campo(7);
+    protected final JTextField campoAposta = Estilo.campo(5);
     protected final JLabel mensagem = new JLabel(" ", SwingConstants.CENTER);
     private Runnable aoMudarSaldo = () -> { };
 
@@ -23,7 +24,7 @@ public abstract class PainelJogo extends JPanel {
         setOpaque(false);
         campoAposta.setText("10");
         campoAposta.setHorizontalAlignment(SwingConstants.CENTER);
-        mensagem.setFont(Estilo.fonte(Font.BOLD, 18));
+        mensagem.setFont(Estilo.fonte(Font.PLAIN, Estilo.NORMAL));
     }
 
     public void setAoMudarSaldo(Runnable acao) {
@@ -54,12 +55,28 @@ public abstract class PainelJogo extends JPanel {
         Estilo.mensagem(mensagem, texto, true);
     }
 
-    // grava a jogada no histórico depois que a rodada termina; devolve o ganho líquido
-    protected int rodadaConcluida(TipoJogo jogo, int aposta, int fichasAntes) {
+    // grava a jogada no histórico assim que o modelo encerra a rodada (antes de qualquer animação),
+    // para que fechar a janela no meio da animação não deixe a jogada fora do histórico;
+    // devolve o ganho líquido
+    protected int registrarRodada(TipoJogo jogo, int aposta, int fichasAntes) {
         int depois = controller.getJogador().getFichas();
         int premio = depois - (fichasAntes - aposta);
-        controller.registrarJogada(jogo, aposta, premio);
-        int ganho = depois - fichasAntes;
+        try {
+            controller.registrarJogada(jogo, aposta, premio);
+        } catch (PersistenciaException e) {
+            Estilo.avisarFalhaAoSalvar(this, e);
+        }
+        return depois - fichasAntes;
+    }
+
+    // registra e toca o som do resultado: usado quando não há animação entre o fim da rodada e a tela
+    protected int rodadaConcluida(TipoJogo jogo, int aposta, int fichasAntes) {
+        int ganho = registrarRodada(jogo, aposta, fichasAntes);
+        tocarSomResultado(ganho);
+        return ganho;
+    }
+
+    protected void tocarSomResultado(int ganho) {
         if (ganho > 0) {
             Som.vitoria();
         } else if (ganho < 0) {
@@ -67,7 +84,11 @@ public abstract class PainelJogo extends JPanel {
         } else {
             Som.empate();
         }
-        return ganho;
+    }
+
+    // usado ao fechar a janela: a mesa pode pedir confirmação se houver aposta em jogo
+    public boolean podeFecharJanela() {
+        return true;
     }
 
     protected void mostrarResultado(String detalhe, int ganhoLiquido) {

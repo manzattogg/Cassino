@@ -6,9 +6,11 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import src.main.java.controle.CassinoController;
+import src.main.java.excecoes.PersistenciaException;
 import src.main.java.jogos.TipoJogo;
 
 public class JanelaPrincipal extends JFrame {
@@ -43,13 +45,33 @@ public class JanelaPrincipal extends JFrame {
         setMinimumSize(new Dimension(900, 640));
         setSize(1000, 700);
         setLocationRelativeTo(null);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        // o fechamento é decidido em fechar(): pode ser cancelado pela mesa ou por falha ao salvar
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                controller.salvar();
+                fechar();
             }
         });
+    }
+
+    private void fechar() {
+        // com uma mão de Blackjack aberta, pede confirmação (e registra a aposta perdida) antes de sair
+        if (mesa.isShowing() && !mesa.podeFecharJanela()) {
+            return;
+        }
+        try {
+            controller.salvar();
+        } catch (PersistenciaException e) {
+            int r = JOptionPane.showConfirmDialog(this,
+                    e.getMessage() + "\nFechar mesmo assim? O progresso não salvo será perdido.",
+                    "Erro ao salvar", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (r != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        dispose();
+        System.exit(0);
     }
 
     public void trocarPainel(String nome) {

@@ -28,7 +28,7 @@ public class JogoDadosTest {
         JogoDados jogo = new JogoDados();
         Jogador j = new Jogador("a", "b", 1000);
         jogo.iniciarJogo(j, new ApostaPalpite(10, PalpiteDados.MAIOR_QUE_7));
-        assertThrows(IllegalStateException.class, () -> jogo.encerrarRodada(0));
+        assertFalse(jogo.isRodadaEmAndamento());
     }
 
     @Test

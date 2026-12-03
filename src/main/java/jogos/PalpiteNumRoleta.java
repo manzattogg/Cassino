@@ -18,6 +18,6 @@ public class PalpiteNumRoleta implements AvaliadorPalpite {
 
     @Override
     public int getMultiplicador() {
-        return 35; // multiplicador padrão
+        return 36; // multiplicador padrão
     }
 }

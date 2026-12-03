@@ -4,7 +4,7 @@ import src.main.java.excecoes.ApostaInvalidaException;
 
 public abstract class Aposta<T> {
     
-    protected int valor;
+    private final int valor;
 
     public Aposta(int valor) throws ApostaInvalidaException {
         if (valor <= 0) {
@@ -15,10 +15,6 @@ public abstract class Aposta<T> {
 
     public int getValor() { 
         return valor;
-    }
-
-    public void dobrarAposta() {
-        this.valor *= 2;
     }
 
     public abstract int calcularPremio(T resultado) throws ApostaInvalidaException;

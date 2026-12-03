@@ -1,8 +1,12 @@
 package src.main.java.controle;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
+import src.main.java.excecoes.BonusIndisponivelException;
 import src.main.java.excecoes.LoginInvalidoException;
+import src.main.java.excecoes.PersistenciaException;
 import src.main.java.jogos.TipoJogo;
 import src.main.java.modelos.Jogador;
 import src.main.java.modelos.Ranking;
@@ -15,6 +19,16 @@ public class CassinoController {
 
     private final GerenciarArquivos arquivos = new GerenciarArquivos();
     private Jogador jogadorAtual;
+    private final Clock relogio;
+
+    public CassinoController() {
+        this(Clock.systemDefaultZone());
+    }
+
+    // permite trocar o relógio nos testes para simular a passagem dos dias
+    public CassinoController(Clock relogio) {
+        this.relogio = relogio;
+    }
 
     public Jogador getJogador() {
         return jogadorAtual;
@@ -33,7 +47,7 @@ public class CassinoController {
         return jogador;
     }
 
-    public Jogador cadastrarNovoJogador(String usuario, String senha) throws LoginInvalidoException {
+    public Jogador cadastrarNovoJogador(String usuario, String senha) throws LoginInvalidoException, PersistenciaException {
         String nome = usuario == null ? "" : usuario.trim();
         if (nome.length() < 3 || nome.length() > 15) {
             throw new LoginInvalidoException("O usuário deve ter entre 3 e 15 caracteres.");
@@ -66,19 +80,27 @@ public class CassinoController {
         return null;
     }
 
-    public void sair() {
+    // só desconecta se conseguir salvar; se a gravação falhar o jogador continua logado
+    public void sair() throws PersistenciaException {
         salvar();
         jogadorAtual = null;
     }
 
-    // só libera o bônus quando o jogador está sem fichas
-    public boolean resgatarBonusDiario() {
-        if (jogadorAtual == null || jogadorAtual.getFichas() > 0) {
-            return false;
+    // só libera o bônus quando o jogador está sem fichas, e no máximo uma vez por dia
+    public void resgatarBonusDiario() throws BonusIndisponivelException, PersistenciaException {
+        if (jogadorAtual == null) {
+            throw new BonusIndisponivelException("Nenhum jogador conectado.");
+        }
+        if (jogadorAtual.getFichas() > 0) {
+            throw new BonusIndisponivelException("O bônus só pode ser resgatado quando você está sem fichas.");
+        }
+        String hoje = LocalDate.now(relogio).toString();
+        if (hoje.equals(jogadorAtual.getDataUltimoBonus())) {
+            throw new BonusIndisponivelException("Você já resgatou o bônus hoje. Volte amanhã!");
         }
         jogadorAtual.adicionarFichas(BONUS);
+        jogadorAtual.setDataUltimoBonus(hoje);
         salvar();
-        return true;
     }
 
     public int getValorBonus() {
@@ -86,12 +108,15 @@ public class CassinoController {
     }
 
     // registra a jogada no histórico e grava o jogador no arquivo
-    public void registrarJogada(TipoJogo jogo, int aposta, int premio) {
+    public void registrarJogada(TipoJogo jogo, int aposta, int premio) throws PersistenciaException {
+        if (jogadorAtual == null) {
+            return;
+        }
         jogadorAtual.adicionarRegistro(new RegistroJogada(jogo, aposta, premio > aposta, premio));
         salvar();
     }
 
-    public void salvar() {
+    public void salvar() throws PersistenciaException {
         if (jogadorAtual != null) {
             arquivos.atualizarJogador(jogadorAtual);
         }

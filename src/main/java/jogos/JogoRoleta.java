@@ -5,7 +5,7 @@ import java.util.Random;
 import src.main.java.apostas.ApostaPalpite;
 import src.main.java.excecoes.ApostaInvalidaException;
 
-public class JogoRoleta extends JogoCassino {
+public class JogoRoleta extends JogoCassino<ApostaPalpite> {
 
     private Random random;
     private int ultimoResultado;
@@ -22,7 +22,6 @@ public class JogoRoleta extends JogoCassino {
     @Override
     public void executarJogo() throws ApostaInvalidaException  {
 
-        ApostaPalpite aposta = (ApostaPalpite) this.aposta;
 
         ultimoResultado = this.random.nextInt(37);
         encerrarRodada(aposta.calcularPremio(ultimoResultado));
